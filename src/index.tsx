@@ -77,7 +77,7 @@ const useUIComposition: (c: UIComposition) => void = (() => {
 
 // The technical log (Control Cult's host reads it from Steam's UI for the feedback agent): what this plugin has on screen
 // and what went wrong, as "[NoobDeity]" console lines and in window.__noobdeityDiag.
-const VERSION = "1.2.16";
+const VERSION = "1.4.3";
 const diag: { version: string; events: { at: number; level: string; msg: string }[]; views: Record<string, any> } = { version: VERSION, events: [], views: {} };
 (window as any).__noobdeityDiag = diag;
 function ndlog(level: "info" | "warn" | "error", msg: string) {
@@ -335,8 +335,6 @@ function SettingsPage() {
   const [invite, setInvite] = useState<{ name: string; result?: any }>({ name: "" });
   const [pair, setPair] = useState<any>(null);
   const [msg, setMsg] = useState("");
-  const [client, setClient] = useState<any>(null);
-  useEffect(() => { const t = setInterval(() => local("GET", "/client").then(setClient).catch(() => {}), 3000); local("GET", "/client").then(setClient).catch(() => {}); return () => clearInterval(t); }, []);
   const load = async () => {
     setS(await local("GET", "/settings").catch(() => ({ error: "Control Cult isn't answering." })));
     const u = await local("GET", "/usage").catch(() => null);
@@ -390,11 +388,6 @@ function SettingsPage() {
         <PanelSectionRow><ToggleField label="Widget drawer" description="Swipe down from the top edge of the screen to show your widgets over the game, swipe up to hide them. ✏️ in the drawer opens the editor." checked={!!s?.drawerEnabled} onChange={v => set({ drawerEnabled: v })} /></PanelSectionRow>
         {s?.drawerEnabled ? <PanelSectionRow><ToggleField label="Keep handle always visible" description="A thin handle stays at the top of the screen while the drawer is shut, so you can see where to pull. Off: it shows only while the drawer is open." checked={!!s?.drawerHandle} onChange={v => set({ drawerHandle: v })} /></PanelSectionRow> : null}
         <PanelSectionRow><ButtonItem layout="below" onClick={() => { Navigation.NavigateBack(); setTimeout(() => local("POST", "/overlay"), 400); }}>Edit my widgets</ButtonItem></PanelSectionRow>
-      </PanelSection>
-
-      <PanelSection title="Control Cult app in your library">
-        <PanelSectionRow><Field label="The app" description={client?.text || "The phone app in its own window: launch it from your library next to a game and switch with the Steam button."} /></PanelSectionRow>
-        <PanelSectionRow><ButtonItem layout="below" disabled={!!client?.running} onClick={async () => { setClient(await local("POST", "/client")); }}>{client?.step === "done" ? "Add it again" : client?.running ? "Adding…" : "Add Control Cult to my library"}</ButtonItem></PanelSectionRow>
       </PanelSection>
 
       <PanelSection title="Your phone">
